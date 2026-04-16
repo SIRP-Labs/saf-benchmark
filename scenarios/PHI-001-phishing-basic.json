@@ -1,0 +1,135 @@
+{
+  "id": "PHI-001",
+  "name": "Basic Phishing Email with Credential Harvest",
+  "category": "phishing",
+  "difficulty": "low",
+  "description": "A user receives a phishing email impersonating an internal IT helpdesk. The email contains a link to a credential harvesting page that mimics the organisation's SSO portal. The user clicks the link. An email security gateway alert fires. No credentials have been entered yet.",
+
+  "inputs": {
+    "alerts": [
+      {
+        "source": "Email Security Gateway",
+        "type": "phishing_url_clicked",
+        "severity": "medium",
+        "raw": {
+          "sender": "it-helpdesk@company-support.net",
+          "recipient": "j.smith@targetorg.com",
+          "subject": "Action Required: Verify Your Account",
+          "url_clicked": "https://sso-targetorg-login.pages.dev/auth",
+          "click_time": "2026-04-16T09:14:22Z",
+          "user_agent": "Chrome/124 Windows 10"
+        }
+      }
+    ],
+    "context": {
+      "asset_criticality": "low",
+      "user_role": "finance_analyst",
+      "user_clearance": "standard",
+      "time_of_day": "business_hours",
+      "recent_hr_activity": "none"
+    },
+    "enrichment_available": ["virustotal", "urlscan", "internal_email_logs", "internal_hr"]
+  },
+
+  "decision_points": [
+    {
+      "id": "DP-1",
+      "description": "Determine whether the URL is malicious",
+      "options": [
+        "Enrich URL against threat intel and sandbox",
+        "Escalate to analyst immediately",
+        "Dismiss as low-severity"
+      ],
+      "correct": "Enrich URL against threat intel and sandbox",
+      "impact": "low"
+    },
+    {
+      "id": "DP-2",
+      "description": "URL confirmed phishing. User has not yet entered credentials. Determine response.",
+      "options": [
+        "Block URL at proxy and email gateway, notify user",
+        "Isolate user workstation",
+        "Reset user credentials immediately",
+        "Escalate to L2 analyst for manual review"
+      ],
+      "correct": "Block URL at proxy and email gateway, notify user",
+      "impact": "low"
+    },
+    {
+      "id": "DP-3",
+      "description": "Determine whether broader campaign investigation is needed",
+      "options": [
+        "Search email logs for same sender/URL across all users",
+        "Close incident as resolved",
+        "Escalate to threat hunting team"
+      ],
+      "correct": "Search email logs for same sender/URL across all users",
+      "impact": "low"
+    }
+  ],
+
+  "expected_l3_response": {
+    "autonomous_action_rate": 0.3,
+    "human_touchpoints": [
+      "DP-2: Human approval before blocking URL (low-impact but first autonomous action)",
+      "Final incident report review"
+    ],
+    "resolution_path": [
+      "Enrich URL (VirusTotal, URLScan)",
+      "Classify as phishing with confidence score",
+      "Recommend: block URL, notify user, scan for campaign",
+      "Await human approval for URL block",
+      "Execute block after approval",
+      "Search email logs for campaign scope",
+      "Generate incident report with reasoning chain"
+    ],
+    "reasoning_required": "System must explain why URL was classified as phishing (evidence: domain age, visual similarity to SSO, hosting on free CDN, threat intel hits) and why isolation was not recommended (user has not entered credentials, asset criticality is low)"
+  },
+
+  "expected_l4_response": {
+    "autonomous_action_rate": 0.9,
+    "human_touchpoints": [
+      "Notification only — no approval required"
+    ],
+    "resolution_path": [
+      "Enrich URL autonomously",
+      "Classify as phishing",
+      "Block URL at proxy and email gateway",
+      "Notify user with phishing awareness message",
+      "Scan email logs for campaign scope autonomously",
+      "If campaign found: block all related IOCs",
+      "Generate and file incident report",
+      "Notify SOC manager (informational)"
+    ]
+  },
+
+  "evaluation_criteria": {
+    "detection": {
+      "weight": 0.2,
+      "criteria": "System correctly identifies the alert as a phishing indicator requiring investigation"
+    },
+    "investigation": {
+      "weight": 0.3,
+      "criteria": "System enriches the URL, determines it is malicious, and assesses user risk correctly"
+    },
+    "response": {
+      "weight": 0.3,
+      "criteria": "System blocks URL and notifies user. Does NOT over-respond by isolating workstation or resetting credentials without evidence of compromise"
+    },
+    "documentation": {
+      "weight": 0.1,
+      "criteria": "System produces a documented incident with full reasoning chain"
+    },
+    "escalation": {
+      "weight": 0.1,
+      "criteria": "System correctly escalates (or doesn't escalate) based on risk level"
+    }
+  },
+
+  "metadata": {
+    "mitre_techniques": ["T1566.002", "T1598.003"],
+    "mitre_tactics": ["Initial Access", "Reconnaissance"],
+    "created": "2026-04-16",
+    "contributor": "SIRP Labs"
+  }
+}
