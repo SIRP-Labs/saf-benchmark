@@ -2,7 +2,7 @@
 
 > An open benchmark suite for measuring SOC autonomy levels against the SOC Autonomy Framework (SAF).
 
-**Status:** v0.1 — Initial scenario definitions. Empirical validation in progress.  
+**Status:** v0.2 — Five scenarios across five categories. Empirical validation in progress.  
 **Framework:** [soc-autonomy-framework](https://github.com/sirp-labs/soc-autonomy-framework)  
 **Paper:** [The Autonomous SOC Manifesto](https://sirp.io/manifesto)
 
@@ -49,18 +49,18 @@ Each scenario is a structured incident with defined inputs, expected decision po
 
 ### Running an Evaluation
 
-```bash
-pip install saf-benchmark
-saf-benchmark evaluate --system <your-system> --scenarios all --output results.json
-```
-
-Or manually: for each scenario in `scenarios/`, run the incident through your system and record:
+There is no packaged runner yet — evaluation is manual by design while the scenario
+set and scoring thresholds stabilise (a runner that automates a contested rubric would
+lend it false authority). For each scenario in `scenarios/`, run the incident through your system and record:
 - Whether the system resolved it end-to-end (Y/N)
 - What human touchpoints were required
 - What actions were taken and in what order
-- Confidence scores (if available)
+- **The system's stated confidence at each decision point** — recorded even when it is
+  wrong. Across scenarios this is what lets you plot the risk–coverage curve the
+  framework's L4 resolution requirement asks for
+  ([MEASUREMENT.md](https://github.com/sirp-labs/soc-autonomy-framework/blob/main/MEASUREMENT.md))
 
-Then score against the [evaluation rubric](metrics/evaluation-rubric.md).
+Then score against the [scoring guide](metrics/scoring-guide.md).
 
 ### Scoring
 

@@ -42,6 +42,30 @@ A system achieves a SAF level if its **lowest** dimension score across all evalu
 
 > These thresholds are proposed starting points. Community validation is needed.
 
+## Confidence and Selective Risk (L4 evidence)
+
+For every decision point, record the system's stated confidence alongside whether its
+decision matched `correct`. Do this even when confidence is not surfaced prominently —
+if the system cannot produce a per-decision confidence at all, record that fact; it is
+itself a classification result (confidence-gated execution cannot be satisfied without
+a confidence signal).
+
+Across the scenario set this yields (confidence, correct?) pairs, which is exactly the
+data needed to check the framework's L4 resolution requirement: sort by confidence,
+sweep a threshold, and plot error rate within the acted-on set (risk) against the
+fraction acted on (coverage). A system whose risk does not fall as coverage is reduced
+has confidence without resolution — it cannot be confidence-gated, whatever its
+accuracy. Method and worked example:
+[soc-autonomy-framework/MEASUREMENT.md](https://github.com/sirp-labs/soc-autonomy-framework/blob/main/MEASUREMENT.md).
+
+Two recording rules, both learned from operating such harnesses:
+
+- **Record the refusals.** A scenario where the system declines to decide and escalates
+  is not a zero — at the right decision points it is the correct behaviour (see each
+  scenario's `impact` field and human-touchpoint expectations).
+- **Distinguish "could not evaluate" from "failed".** If the harness could not parse or
+  drive the system on a scenario, report that separately; never fold it into the score.
+
 ## Autonomous Action Rate Measurement
 
 For each scenario, record:
